@@ -16,6 +16,7 @@ public class RegistrationPage {
     private WebDriver driver;
     private WebDriverWait wait;
 
+    // Registration form elements
     private By signupButton = By.id("signup-toggle");
     private By firstNameField = By.id("register-firstName");
     private By lastNameField = By.id("register-lastName");
@@ -23,66 +24,47 @@ public class RegistrationPage {
     private By passwordField = By.id("register-password");
     private By groupDropdown = By.id("register-group");
 
+    // Set up the browser and wait for elements to load
     public RegistrationPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(
-                driver, Duration.ofSeconds(15)
-        );
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    // Open website and registration form
+    // Opens the website and displays the registration form
     public void openWebsite() {
 
-        driver.get(
-                "https://ndosisimplifiedautomation.vercel.app/#/practice"
-        );
+        driver.get("https://ndosisimplifiedautomation.vercel.app/#/practice");
 
-        wait.until(
-                ExpectedConditions.elementToBeClickable(signupButton)
-        ).click();
+        wait.until(ExpectedConditions.elementToBeClickable(signupButton))
+                .click();
 
-        wait.until(
-                ExpectedConditions.visibilityOfElementLocated(firstNameField)
-        );
+        wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameField));
 
         System.out.println("Registration page opened successfully!");
     }
 
-    // Register a new user
-
+    // Fills in the registration details, selects a group and submits the form
     public void registerUser(String firstName, String lastName,
                              String email, String password) {
 
-        // Enter first name
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.id("register-firstName")
-        )).sendKeys(firstName);
+        // Enter the user's personal and login details
+        wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameField))
+                .sendKeys(firstName);
 
-        // Enter last name
-        driver.findElement(By.id("register-lastName"))
-                .sendKeys(lastName);
+        driver.findElement(lastNameField).sendKeys(lastName);
+        driver.findElement(emailField).sendKeys(email);
+        driver.findElement(passwordField).sendKeys(password);
 
-        // Enter email
-        driver.findElement(By.id("register-email"))
-                .sendKeys(email);
-
-        // Enter password
-        driver.findElement(By.id("register-password"))
-                .sendKeys(password);
-
-        // Confirm password using the same generated password
+        // Enter the same password to confirm the registration
         driver.findElement(By.id("register-confirmPassword"))
                 .sendKeys(password);
 
-        // Select group
-        WebElement groupElement = driver.findElement(
-                By.id("register-group")
-        );
-
+        // Select the required registration group
+        WebElement groupElement = driver.findElement(groupDropdown);
         Select groupSelect = new Select(groupElement);
         groupSelect.selectByVisibleText("Do Not Use (2026)");
 
-        // Click Create Account
+        // Submit the completed registration form
         By createButton = By.id("register-submit");
 
         wait.until(ExpectedConditions.elementToBeClickable(createButton))
@@ -90,12 +72,11 @@ public class RegistrationPage {
 
         System.out.println("Create Account button clicked!");
 
-        // Handle registration result
+        // Check the browser alert to confirm whether registration succeeded
         try {
             wait.until(ExpectedConditions.alertIsPresent());
 
-
-        Alert alert = driver.switchTo().alert();
+            Alert alert = driver.switchTo().alert();
             String message = alert.getText();
 
             System.out.println("Registration message: " + message);

@@ -53,7 +53,7 @@ public class TestData {
             "https://ndosisimplifiedautomation.vercel.app";
 
     public static final String ADMIN_EMAIL =
-            "Task1Automtion@gmail.com";
+            "nosiphoAdmin@gmail.com";
 
     public static final String ADMIN_PASSWORD =
             "1234@9704";

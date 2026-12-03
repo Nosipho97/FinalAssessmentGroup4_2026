@@ -1,11 +1,7 @@
 
 package Pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -35,7 +31,7 @@ public class AdminPage {
                     + "[.//span[normalize-space()='Admin Panel']]"
     );
 
-    // Users button inside the Admin Panel sidebar
+    // Users button inside Admin Panel sidebar
     private By usersButton = By.xpath(
             "//div[contains(@class,'admin-sidebar')]"
                     + "//nav//button[contains(normalize-space(.),'Users')]"
@@ -46,9 +42,24 @@ public class AdminPage {
             "//button[contains(normalize-space(.),'Approvals')]"
     );
 
-    // Approvals table
+    // Approvals content container
+    private By approvalsContainer = By.cssSelector(
+            "#app-root > div > div.admin-main-content > div > div:nth-child(3)"
+    );
+
+    // Approvals table rows
     private By tableRows = By.cssSelector(
-            ".admin-container tr"
+            "#app-root > div > div.admin-main-content > div > div:nth-child(3) > table > tbody > tr"
+    );
+
+    // Users table rows
+    private By userRows = By.cssSelector(
+            ".admin-container table tbody tr"
+    );
+
+    // Role dropdown in the fourth column of an individual user row
+    private By roleDropdown = By.cssSelector(
+            "td:nth-child(4) > select"
     );
 
     // Next page button
@@ -78,7 +89,7 @@ public class AdminPage {
         System.out.println("Admin Panel opened successfully!");
     }
 
-    // Open Users section inside Admin Panel
+    // Open Users section
     public void openManageUsers() {
 
         WebElement users = wait.until(
@@ -96,7 +107,7 @@ public class AdminPage {
         );
     }
 
-    // Open Approvals
+    // Open Approvals section
     public void openApprovals() {
 
         wait.until(
@@ -106,18 +117,19 @@ public class AdminPage {
         ).click();
 
         wait.until(
-                ExpectedConditions.presenceOfElementLocated(
-                        By.cssSelector(".admin-container")
+                ExpectedConditions.visibilityOfElementLocated(
+                        approvalsContainer
                 )
         );
 
         System.out.println("Approvals section opened successfully!");
     }
 
-    // Get text from all rows on the current page
-    private String getCurrentPageText() {
+    // Get text from rows using a supplied locator
+    private String getCurrentPageText(By rowsLocator) {
 
-        List<WebElement> rows = driver.findElements(tableRows);
+        List<WebElement> rows =
+                driver.findElements(rowsLocator);
 
         StringBuilder pageText = new StringBuilder();
 
@@ -128,7 +140,7 @@ public class AdminPage {
         return pageText.toString();
     }
 
-    // Approve registered user - search ALL pages
+    // Approve registered user - search all pages
     public void approveUser(String firstName) {
 
         openAdminPanel();
@@ -146,15 +158,14 @@ public class AdminPage {
                             + pageNumber + " =========="
             );
 
-            // Get every row on the current page
-            List<WebElement> rows = driver.findElements(tableRows);
+            List<WebElement> rows =
+                    driver.findElements(tableRows);
 
             System.out.println(
                     "Total rows on page " + pageNumber
                             + ": " + rows.size()
             );
 
-            // Search every row
             for (int i = 0; i < rows.size(); i++) {
 
                 try {
@@ -179,14 +190,14 @@ public class AdminPage {
                                 "Matching user details: " + rowText
                         );
 
-                        // Find Approve button in the matching row
-                        WebElement approveButton = row.findElement(
-                                By.xpath(
-                                        ".//button[contains("
-                                                + "normalize-space(.),"
-                                                + "'Approve')]"
-                                )
-                        );
+                        WebElement approveButton =
+                                row.findElement(
+                                        By.xpath(
+                                                ".//button[contains("
+                                                        + "normalize-space(.),"
+                                                        + "'Approve')]"
+                                        )
+                                );
 
                         ((JavascriptExecutor) driver)
                                 .executeScript(
@@ -219,13 +230,11 @@ public class AdminPage {
                 }
             }
 
-            // User was not found on this page
             System.out.println(
                     firstName + " was not found on page "
                             + pageNumber
             );
 
-            // Find Next button
             List<WebElement> nextButtons =
                     driver.findElements(nextButton);
 
@@ -241,7 +250,6 @@ public class AdminPage {
 
             WebElement next = nextButtons.get(0);
 
-            // Check if Next is disabled
             if (!next.isEnabled()
                     || next.getAttribute("disabled") != null
                     || "true".equals(
@@ -255,26 +263,22 @@ public class AdminPage {
                 break;
             }
 
-            // Save current page contents
-            String previousPageText = getCurrentPageText();
+            String previousPageText =
+                    getCurrentPageText(tableRows);
 
-            // Click Next
             next.click();
 
-            // Wait for the next page's rows to load
             try {
 
-                wait.until(driver -> {
-
-                    String newPageText = getCurrentPageText();
-
-                    return !newPageText.equals(previousPageText);
-                });
+                wait.until(driver ->
+                        !getCurrentPageText(tableRows)
+                                .equals(previousPageText)
+                );
 
             } catch (Exception e) {
 
                 System.out.println(
-                        "The page did not change after clicking Next."
+                        "The Approvals page did not change after clicking Next."
                 );
 
                 break;
@@ -294,152 +298,153 @@ public class AdminPage {
 
         openManageUsers();
 
-        By userRows = By.cssSelector(
-                ".admin-container table tbody tr"
-        );
+        String searchEmail = email.trim()
+                .toLowerCase(Locale.ROOT);
 
         for (int page = 1; page <= 20; page++) {
 
-            System.out.println("Checking Users page: " + page);
+            System.out.println(
+                    "\n========== CHECKING USERS PAGE "
+                            + page + " =========="
+            );
 
-            List<WebElement> rows = driver.findElements(userRows);
+            List<WebElement> rows =
+                    driver.findElements(userRows);
+
+            System.out.println(
+                    "Total users found: " + rows.size()
+            );
 
             for (WebElement row : rows) {
 
                 try {
 
-                    String rowText = row.getText();
+                    String rowText = row.getText().trim();
+
+                    System.out.println(
+                            "Checking user: " + rowText
+                    );
 
                     if (rowText.toLowerCase(Locale.ROOT)
-                            .contains(email.toLowerCase(Locale.ROOT))) {
-
-                        System.out.println("User found: " + rowText);
-
-                        // Find ALL dropdowns in the matching user row
-                        List<WebElement> dropdowns = row.findElements(
-                                By.cssSelector("select")
-                        );
+                            .contains(searchEmail)) {
 
                         System.out.println(
-                                "Dropdowns found in user row: "
-                                        + dropdowns.size()
+                                "User found: " + email
                         );
 
-                        // Identify the role dropdown
-                        // It contains User, Admin and Instructor options
-                        WebElement roleDropdown = null;
+                        // Find role dropdown in column 4
+                        WebElement dropdown =
+                                row.findElement(roleDropdown);
 
-                        for (WebElement dropdown : dropdowns) {
+                        wait.until(
+                                ExpectedConditions.visibilityOf(
+                                        dropdown
+                                )
+                        );
 
-                            Select select = new Select(dropdown);
+                        Select roleSelect =
+                                new Select(dropdown);
 
-                            List<WebElement> options =
-                                    select.getOptions();
+                        System.out.println(
+                                "Available roles:"
+                        );
 
-                            boolean hasUser = false;
-                            boolean hasAdmin = false;
-                            boolean hasInstructor = false;
+                        for (WebElement option :
+                                roleSelect.getOptions()) {
 
                             System.out.println(
-                                    "Checking dropdown options:"
-                            );
-
-                            for (WebElement option : options) {
-
-                                String value =
-                                        option.getAttribute("value");
-
-                                String optionText =
-                                        option.getText();
-
-                                System.out.println(
-                                        optionText + " | " + value
-                                );
-
-                                if ("user".equals(value)) {
-                                    hasUser = true;
-                                }
-
-                                if ("admin".equals(value)) {
-                                    hasAdmin = true;
-                                }
-
-                                if ("instructor".equals(value)) {
-                                    hasInstructor = true;
-                                }
-                            }
-
-                            // This is the correct role dropdown
-                            if (hasUser && hasAdmin && hasInstructor) {
-
-                                roleDropdown = dropdown;
-
-                                System.out.println(
-                                        "Correct role dropdown found!"
-                                );
-
-                                break;
-                            }
-                        }
-
-                        // Stop if role dropdown was not found
-                        if (roleDropdown == null) {
-
-                            throw new RuntimeException(
-                                    "Could not find the User/Admin/"
-                                            + "Instructor role dropdown."
+                                    option.getText()
+                                            + " | "
+                                            + option.getAttribute("value")
                             );
                         }
 
-                        // Select Admin
-                        Select roleSelect = new Select(roleDropdown);
 
+// Select Admin - this triggers the confirmation alert
                         roleSelect.selectByValue("admin");
 
                         System.out.println(
                                 "Admin role selected for: " + email
                         );
 
-                        // Verify selected role
-                        String selectedRole = roleSelect
-                                .getFirstSelectedOption()
-                                .getAttribute("value");
-
-                        if (!"admin".equals(selectedRole)) {
-
-                            throw new RuntimeException(
-                                    "Admin role was not selected successfully."
-                            );
-                        }
-
-                        System.out.println(
-                                "Role successfully verified as Admin!"
+// Handle first confirmation alert
+                        Alert confirmationAlert = wait.until(
+                                ExpectedConditions.alertIsPresent()
                         );
 
-                        // Wait briefly for the page to process the change
-                        WebElement finalRoleDropdown = roleDropdown;
+                        String confirmationMessage = confirmationAlert.getText();
+
+                        System.out.println(
+                                "Confirmation message: " + confirmationMessage
+                        );
+
+                        confirmationAlert.accept();
+
+                        System.out.println(
+                                "Admin role change confirmation accepted!"
+                        );
+
+// Wait for the second success alert
+                        Alert successAlert = wait.until(
+                                ExpectedConditions.alertIsPresent()
+                        );
+
+                        String successMessage = successAlert.getText();
+
+                        System.out.println(
+                                "Success message: " + successMessage
+                        );
+
+// Accept success alert
+                        successAlert.accept();
+
+                        System.out.println(
+                                "Success alert accepted!"
+                        );
+
+// Wait until all alerts are closed
+                        wait.until(
+                                ExpectedConditions.not(
+                                        ExpectedConditions.alertIsPresent()
+                                )
+                        );
+
+// Verify the role using fresh elements
                         wait.until(driver -> {
 
-                            try {
+                            List<WebElement> updatedRows =
+                                    driver.findElements(userRows);
 
-                                String currentRole = new Select(
-                                        finalRoleDropdown
-                                ).getFirstSelectedOption()
-                                        .getAttribute("value");
+                            for (WebElement updatedRow : updatedRows) {
 
-                                return "admin".equals(currentRole);
+                                if (updatedRow.getText()
+                                        .toLowerCase(Locale.ROOT)
+                                        .contains(searchEmail)) {
 
-                            } catch (Exception e) {
-                                return false;
+                                    WebElement updatedDropdown =
+                                            updatedRow.findElement(roleDropdown);
+
+                                    Select updatedRoleSelect =
+                                            new Select(updatedDropdown);
+
+                                    String updatedRole = updatedRoleSelect
+                                            .getFirstSelectedOption()
+                                            .getAttribute("value");
+
+                                    return "admin".equalsIgnoreCase(updatedRole);
+                                }
                             }
+
+                            return false;
                         });
 
                         System.out.println(
-                                "Admin role selection completed for: "
+                                "SUCCESS: User promoted to Admin and verified: "
                                         + email
                         );
 
                         return;
+
                     }
 
                 } catch (StaleElementReferenceException e) {
@@ -452,24 +457,53 @@ public class AdminPage {
                 }
             }
 
-            // Go to next page if user was not found
+            // Check for next Users page
             List<WebElement> nextButtons =
                     driver.findElements(nextButton);
 
-            if (nextButtons.isEmpty()
-                    || !nextButtons.get(0).isEnabled()
-                    || nextButtons.get(0).getAttribute("disabled") != null) {
+            if (nextButtons.isEmpty()) {
+
+                System.out.println(
+                        "Next button not found. Reached the last Users page."
+                );
 
                 break;
             }
 
-            String previousPageText = getCurrentPageText();
+            WebElement next = nextButtons.get(0);
 
-            nextButtons.get(0).click();
+            if (!next.isEnabled()
+                    || next.getAttribute("disabled") != null
+                    || "true".equals(
+                    next.getAttribute("aria-disabled"))) {
 
-            wait.until(d ->
-                    !getCurrentPageText().equals(previousPageText)
-            );
+                System.out.println(
+                        "Reached the last Users page."
+                );
+
+                break;
+            }
+
+            String previousPageText =
+                    getCurrentPageText(userRows);
+
+            next.click();
+
+            try {
+
+                wait.until(driver ->
+                        !getCurrentPageText(userRows)
+                                .equals(previousPageText)
+                );
+
+            } catch (Exception e) {
+
+                System.out.println(
+                        "The Users page did not change after clicking Next."
+                );
+
+                break;
+            }
         }
 
         throw new RuntimeException(

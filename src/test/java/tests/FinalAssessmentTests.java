@@ -24,7 +24,7 @@ public class FinalAssessmentTests extends BaseTest {
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         );
 
-        // Generate new user details
+        // Generate unique user details
         String firstName = TestData.randomFirstName();
         String lastName = TestData.randomLastName();
         String newEmail = TestData.randomEmail(firstName);
@@ -36,13 +36,18 @@ public class FinalAssessmentTests extends BaseTest {
         System.out.println("Email: " + newEmail);
         System.out.println("================================");
 
-        RegistrationPage registration = new RegistrationPage(driver);
-        LoginPage login = new LoginPage(driver);
-        AdminPage admin = new AdminPage(driver);
+        RegistrationPage registration =
+                new RegistrationPage(driver);
+
+        LoginPage login =
+                new LoginPage(driver);
+
+        AdminPage admin =
+                new AdminPage(driver);
 
         try {
 
-            //  Register a new user
+            // STEP 1: Register a new user
             registration.openWebsite();
 
             registration.registerUser(
@@ -52,9 +57,14 @@ public class FinalAssessmentTests extends BaseTest {
                     newPassword
             );
 
-            System.out.println("New user registration completed!");
+            System.out.println(
+                    "New user registration completed!"
+            );
 
-            shot("REGISTRATION", "New user registered successfully");
+            shot(
+                    "REGISTRATION",
+                    "New user registered successfully"
+            );
 
             // Save registered user details
             DatabaseHelper.saveUser(
@@ -67,58 +77,74 @@ public class FinalAssessmentTests extends BaseTest {
                     displayDate
             );
 
-            // Login as administrator
-            // Registration automatically redirects to login page.
+            // STEP 2: Login using existing administrator
             login.login(
                     TestData.ADMIN_EMAIL,
                     TestData.ADMIN_PASSWORD
             );
 
-            shot("ADMIN_LOGIN", "Administrator logged in");
+            shot(
+                    "ADMIN_LOGIN",
+                    "Existing administrator logged in"
+            );
 
-            // Approve the newly registered user
+            // STEP 3: Approve newly registered user
             admin.approveUser(firstName);
 
-            shot("APPROVED", "New user approved");
+            shot(
+                    "APPROVED",
+                    "New user approved"
+            );
 
-            // Promote the new user to administrator
+            // STEP 4: Promote new user to Admin
             admin.promoteUserToAdmin(newEmail);
 
-            shot("PROMOTED", "New user promoted to Admin");
+            shot(
+                    "PROMOTED",
+                    "New user promoted to Admin"
+            );
 
-            //  Logout administrator
+            // STEP 5: Logout existing administrator
             login.logout();
 
-            //  Login as newly promoted user
-            // The login page should be displayed after logout.
+            shot(
+                    "ADMIN_LOGOUT",
+                    "Existing administrator logged out"
+            );
+
+            // STEP 6: Login using newly promoted user's credentials
             login.login(
                     newEmail,
                     newPassword
             );
 
-            shot("USER_LOGIN", "Newly promoted user logged in");
-
-            //  Verify dashboard access
-            String pageSource = driver.getPageSource().toLowerCase();
-            String currentUrl = driver.getCurrentUrl().toLowerCase();
-
-            assertTrue(
-                    currentUrl.contains("dashboard")
-                            || pageSource.contains("dashboard"),
-                    "User should access the dashboard"
+            shot(
+                    "USER_LOGIN",
+                    "Newly promoted user logged in"
             );
 
-            //  Verify administrator access
+            // STEP 7: Verify newly logged-in user's identity
             assertTrue(
-                    pageSource.contains("admin")
-                            || pageSource.contains("users")
-                            || pageSource.contains("approve"),
+                    login.verifyLoggedInUser(
+                            newEmail,
+                            firstName,
+                            lastName
+                    ),
+                    "New user identity should be verified"
+            );
+
+            // STEP 8: Verify Admin Panel access
+            assertTrue(
+                    login.verifyAdminAccess(),
                     "New user should have administrator access"
             );
 
-            shot("ADMIN_VERIFIED", "Administrator access verified");
+            shot(
+                    "ADMIN_VERIFIED",
+                    "New user's identity and Admin access verified"
+            );
 
-            // Update database record
+            // Update database record with Admin role
             DatabaseHelper.saveUser(
                     firstName,
                     lastName,
@@ -129,18 +155,35 @@ public class FinalAssessmentTests extends BaseTest {
                     displayDate
             );
 
-            //  Display database records
+            // Display database records
             DatabaseHelper.printAllUsers();
+
+            System.out.println(
+                    "========================================"
+            );
 
             System.out.println(
                     "ASSESSMENT COMPLETED SUCCESSFULLY!"
             );
 
+            System.out.println(
+                    "New Admin User: " + newEmail
+            );
+
+            System.out.println(
+                    "========================================"
+            );
+
         } catch (Exception e) {
 
-            test.fail("Assessment failed: " + e.getMessage());
+            test.fail(
+                    "Assessment failed: " + e.getMessage()
+            );
 
-            shot("FAILED", "Assessment failed");
+            shot(
+                    "FAILED",
+                    "Assessment failed"
+            );
 
             throw e;
         }
