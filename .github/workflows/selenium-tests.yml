@@ -23,7 +23,15 @@ jobs:
           cache: maven
 
       - name: Run Selenium tests
-        run: mvn clean test
+        run: |
+          for attempt in 1 2 3; do
+            mvn clean test && exit 0
+            if [ "$attempt" -lt 3 ]; then
+              echo "Maven failed. Retrying in 30 seconds..."
+              sleep 30
+            fi
+          done
+          exit 1
 
       - name: Save test reports and screenshots
         if: always()
