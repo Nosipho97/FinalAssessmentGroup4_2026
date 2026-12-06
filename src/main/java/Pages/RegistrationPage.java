@@ -59,10 +59,31 @@ public class RegistrationPage {
         driver.findElement(By.id("register-confirmPassword"))
                 .sendKeys(password);
 
-        // Select the required registration group
-        WebElement groupElement = driver.findElement(groupDropdown);
+
+// Check whether the registration group dropdown is enabled
+        WebElement groupElement = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(groupDropdown)
+        );
+
+        System.out.println("Group dropdown enabled: " + groupElement.isEnabled());
+        System.out.println("Group dropdown HTML: " + groupElement.getAttribute("outerHTML"));
+
         Select groupSelect = new Select(groupElement);
-        groupSelect.selectByVisibleText("Do Not Use (2026)");
+
+        for (WebElement option : groupSelect.getOptions()) {
+            System.out.println(
+                    "Group option: " + option.getText()
+                            + " | Enabled: " + option.isEnabled()
+            );
+        }
+
+// Select the required group only if the dropdown is enabled
+        if (groupElement.isEnabled()) {
+            groupSelect.selectByVisibleText("Do Not Use (2026)");
+        } else {
+            throw new RuntimeException("Registration group dropdown is disabled.");
+        }
+
 
         // Submit the completed registration form
         By createButton = By.id("register-submit");
