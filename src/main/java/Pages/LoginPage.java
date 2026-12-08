@@ -22,7 +22,9 @@ public class LoginPage {
     private By loginButton = By.id("login-submit");
 
     // Locators used to open the profile menu and access its options
-    private By menuButton = By.cssSelector("button.user-pill");
+    private By menuButton = By.xpath(
+            "//*[@id='app-root']/nav/div[1]/div[3]/div/button"
+    );
 
     private By loginToggle = By.xpath(
             "//button[contains(@class,'user-pill')]"

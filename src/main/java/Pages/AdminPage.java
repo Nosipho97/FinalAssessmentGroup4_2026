@@ -22,8 +22,9 @@ public class AdminPage {
         );
     }
 
-    // Menu button
-    private By menuButton = By.cssSelector("button.user-pill");
+    private By menuButton = By.xpath(
+            "//*[@id='app-root']/nav/div[1]/div[3]/div/button"
+    );
 
     // Admin Panel option
     private By adminPanelButton = By.xpath(
