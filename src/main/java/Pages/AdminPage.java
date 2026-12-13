@@ -301,7 +301,22 @@ public class AdminPage {
             String previousPageText =
                     getCurrentPageText(tableRows);
 
-            next.click();
+            // Scroll the Next button into view
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center'});",
+                    next
+            );
+
+// Wait until the button is visible
+            wait.until(ExpectedConditions.visibilityOf(next));
+
+// Click Next without the floating button intercepting the click
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].click();",
+                    next
+            );
+
+            System.out.println("Next page clicked successfully!");
 
             try {
 
@@ -525,7 +540,22 @@ public class AdminPage {
             String previousPageText =
                     getCurrentPageText(userRows);
 
-            next.click();
+            // Scroll the Next button into view
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].scrollIntoView({block: 'center'});",
+                    next
+            );
+
+// Wait until the button is visible
+            wait.until(ExpectedConditions.visibilityOf(next));
+
+// Click Next without the floating button intercepting the click
+            ((JavascriptExecutor) driver).executeScript(
+                    "arguments[0].click();",
+                    next
+            );
+
+            System.out.println("Next page clicked successfully!");
 
             try {
 
