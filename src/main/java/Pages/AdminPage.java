@@ -72,16 +72,49 @@ public class AdminPage {
     // Open Menu, then Admin Panel
     public void openAdminPanel() {
 
+        // Wait for the page to finish loading
+        wait.until(driver ->
+                ((JavascriptExecutor) driver)
+                        .executeScript("return document.readyState")
+                        .equals("complete")
+        );
+
+        // Check that the Menu button is available
+        WebElement menu = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(menuButton)
+        );
+
+        System.out.println("Menu button found!");
+
+        // Scroll to Menu button
+        ((JavascriptExecutor) driver)
+                .executeScript(
+                        "arguments[0].scrollIntoView({block:'center'});",
+                        menu
+                );
+
+        // Click Menu
         wait.until(
                 ExpectedConditions.elementToBeClickable(menuButton)
         ).click();
 
         System.out.println("Menu dropdown opened!");
 
+        // Wait for Admin Panel option
+        WebElement adminPanel = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        adminPanelButton
+                )
+        );
+
+        // Click Admin Panel
         wait.until(
-                ExpectedConditions.elementToBeClickable(adminPanelButton)
+                ExpectedConditions.elementToBeClickable(adminPanel)
         ).click();
 
+        System.out.println("Admin Panel option clicked!");
+
+        // Confirm Approvals section is available
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         approvalsButton
