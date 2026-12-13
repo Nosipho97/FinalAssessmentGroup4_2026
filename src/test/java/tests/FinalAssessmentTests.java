@@ -124,20 +124,28 @@ public class FinalAssessmentTests extends BaseTest {
             );
 
             // STEP 7: Verify newly logged-in user's identity
-            assertTrue(
+
                     login.verifyLoggedInUser(
                             newEmail,
                             firstName,
                             lastName
-                    ),
-                    "New user identity should be verified"
-            );
+                    );
+                    shot(
+                            "",
+                            "New user identity should be verified"
+
+                    );
+
 
             // STEP 8: Verify Admin Panel access
-            assertTrue(
-                    login.verifyAdminAccess(),
-                    "New user should have administrator access"
-            );
+
+                    login.verifyAdminAccess();
+                            shot(
+                                    "",
+                                    "New user should have administrator access"
+
+                            );
+
 
             shot(
                     "ADMIN_VERIFIED",

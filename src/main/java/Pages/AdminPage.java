@@ -22,8 +22,9 @@ public class AdminPage {
         );
     }
 
-    private By menuButton = By.xpath(
-            "//*[@id='app-root']/nav/div[1]/div[3]/div/button"
+    // Menu button
+    private By menuButton = By.cssSelector(
+            "button.user-pill"
     );
 
     // Admin Panel option
@@ -58,7 +59,7 @@ public class AdminPage {
             ".admin-container table tbody tr"
     );
 
-    // Role dropdown in the fourth column of an individual user row
+    // Role dropdown in the fourth column
     private By roleDropdown = By.cssSelector(
             "td:nth-child(4) > select"
     );
@@ -346,9 +347,7 @@ public class AdminPage {
                         Select roleSelect =
                                 new Select(dropdown);
 
-                        System.out.println(
-                                "Available roles:"
-                        );
+                        System.out.println("Available roles:");
 
                         for (WebElement option :
                                 roleSelect.getOptions()) {
@@ -360,23 +359,24 @@ public class AdminPage {
                             );
                         }
 
-
-// Select Admin - this triggers the confirmation alert
+                        // Select Admin
                         roleSelect.selectByValue("admin");
 
                         System.out.println(
                                 "Admin role selected for: " + email
                         );
 
-// Handle first confirmation alert
+                        // First confirmation alert
                         Alert confirmationAlert = wait.until(
                                 ExpectedConditions.alertIsPresent()
                         );
 
-                        String confirmationMessage = confirmationAlert.getText();
+                        String confirmationMessage =
+                                confirmationAlert.getText();
 
                         System.out.println(
-                                "Confirmation message: " + confirmationMessage
+                                "Confirmation message: "
+                                        + confirmationMessage
                         );
 
                         confirmationAlert.accept();
@@ -385,32 +385,32 @@ public class AdminPage {
                                 "Admin role change confirmation accepted!"
                         );
 
-// Wait for the second success alert
+                        // Second success alert
                         Alert successAlert = wait.until(
                                 ExpectedConditions.alertIsPresent()
                         );
 
-                        String successMessage = successAlert.getText();
+                        String successMessage =
+                                successAlert.getText();
 
                         System.out.println(
                                 "Success message: " + successMessage
                         );
 
-// Accept success alert
                         successAlert.accept();
 
                         System.out.println(
                                 "Success alert accepted!"
                         );
 
-// Wait until all alerts are closed
+                        // Wait until alerts are closed
                         wait.until(
                                 ExpectedConditions.not(
                                         ExpectedConditions.alertIsPresent()
                                 )
                         );
 
-// Verify the role using fresh elements
+                        // Verify updated role
                         wait.until(driver -> {
 
                             List<WebElement> updatedRows =
@@ -423,16 +423,21 @@ public class AdminPage {
                                         .contains(searchEmail)) {
 
                                     WebElement updatedDropdown =
-                                            updatedRow.findElement(roleDropdown);
+                                            updatedRow.findElement(
+                                                    roleDropdown
+                                            );
 
                                     Select updatedRoleSelect =
                                             new Select(updatedDropdown);
 
-                                    String updatedRole = updatedRoleSelect
-                                            .getFirstSelectedOption()
-                                            .getAttribute("value");
+                                    String updatedRole =
+                                            updatedRoleSelect
+                                                    .getFirstSelectedOption()
+                                                    .getAttribute("value");
 
-                                    return "admin".equalsIgnoreCase(updatedRole);
+                                    return "admin".equalsIgnoreCase(
+                                            updatedRole
+                                    );
                                 }
                             }
 
@@ -445,7 +450,6 @@ public class AdminPage {
                         );
 
                         return;
-
                     }
 
                 } catch (StaleElementReferenceException e) {
@@ -458,7 +462,7 @@ public class AdminPage {
                 }
             }
 
-            // Check for next Users page
+            // Check next Users page
             List<WebElement> nextButtons =
                     driver.findElements(nextButton);
 
