@@ -37,8 +37,7 @@ public class LoginPage {
     );
 
     private By myProfileButton = By.xpath(
-            "//button[contains(@class,'nav-dropdown-item')]"
-                    + "[.//span[normalize-space()='My Profile']]"
+            "//button[contains(normalize-space(.),'My Profile')]"
     );
 
     private By logoutButton = By.xpath(
@@ -209,22 +208,20 @@ public class LoginPage {
 
         // Wait for logged-in Menu button
         wait.until(
-                ExpectedConditions.visibilityOfElementLocated(menuButton)
-        );
-
-        // Open Menu
-        wait.until(
                 ExpectedConditions.elementToBeClickable(menuButton)
         ).click();
 
-        System.out.println("User menu opened.");
+        System.out.println("User menu clicked.");
 
-        // Click My Profile
-        wait.until(
-                ExpectedConditions.elementToBeClickable(
-                        myProfileButton
-                )
-        ).click();
+// Wait for My Profile option
+        WebElement profileButton = wait.until(
+                ExpectedConditions.elementToBeClickable(myProfileButton)
+        );
+
+// Click My Profile
+        profileButton.click();
+
+        System.out.println("My Profile opened.");
 
         System.out.println("My Profile opened.");
 
