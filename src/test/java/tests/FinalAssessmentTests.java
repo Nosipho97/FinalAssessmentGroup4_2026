@@ -78,14 +78,22 @@ public class FinalAssessmentTests extends BaseTest {
             );
 
             // STEP 2: Login using existing administrator
-            login.login(
+            boolean adminLoginSuccessful = login.login(
                     TestData.ADMIN_EMAIL,
                     TestData.ADMIN_PASSWORD
             );
 
+            if (!adminLoginSuccessful) {
+                throw new RuntimeException(
+                        "Administrator login failed. Cannot continue with approval."
+                );
+            }
+
+            System.out.println("Administrator login successful!");
+
             shot(
                     "ADMIN_LOGIN",
-                    "Existing administrator logged in"
+                    "Existing administrator logged in successfully"
             );
 
             // STEP 3: Approve newly registered user
@@ -125,26 +133,26 @@ public class FinalAssessmentTests extends BaseTest {
 
             // STEP 7: Verify newly logged-in user's identity
 
-                    login.verifyLoggedInUser(
-                            newEmail,
-                            firstName,
-                            lastName
-                    );
-                    shot(
-                            "",
-                            "New user identity should be verified"
+            login.verifyLoggedInUser(
+                    newEmail,
+                    firstName,
+                    lastName
+            );
+            shot(
+                    "",
+                    "New user identity should be verified"
 
-                    );
+            );
 
 
             // STEP 8: Verify Admin Panel access
 
-                    login.verifyAdminAccess();
-                            shot(
-                                    "",
-                                    "New user should have administrator access"
+            login.verifyAdminAccess();
+            shot(
+                    "",
+                    "New user should have administrator access"
 
-                            );
+            );
 
 
             shot(
