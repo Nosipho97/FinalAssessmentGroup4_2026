@@ -95,7 +95,16 @@ public class LoginPage {
                     ExpectedConditions.elementToBeClickable(loginButton)
             ).click();
 
-            System.out.println("Login button clicked.");
+            // Wait for login processing to finish
+            wait.until(driver ->
+                    driver.findElements(emailField).isEmpty()
+                            || !driver.findElement(emailField).isDisplayed()
+            );
+
+// Wait for the logged-in menu to appear
+            wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(menuButton)
+            );
 
             // Check for login error alert
             try {
