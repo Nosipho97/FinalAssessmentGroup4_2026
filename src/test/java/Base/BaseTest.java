@@ -30,17 +30,15 @@ public class BaseTest {
 
         ChromeOptions options = new ChromeOptions();
 
-        driver = new ChromeDriver(options);
-        driver.manage().window().setSize(
-                new org.openqa.selenium.Dimension(1920, 1080)
+        options.addArguments(
+                "--window-size=1920,1080",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-gpu"
         );
 
         if (System.getenv("CI") != null) {
-            options.addArguments(
-                    "--headless=new",
-                    "--no-sandbox",
-                    "--disable-dev-shm-usage"
-            );
+            options.addArguments("--headless=new");
         }
 
         driver = new ChromeDriver(options);
