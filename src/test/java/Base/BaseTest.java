@@ -30,9 +30,9 @@ public class BaseTest {
 
         ChromeOptions options = new ChromeOptions();
 
-        options.addArguments(
-                "--start-maximized",
-                "--window-size=1920,1080"
+        driver = new ChromeDriver(options);
+        driver.manage().window().setSize(
+                new org.openqa.selenium.Dimension(1920, 1080)
         );
 
         if (System.getenv("CI") != null) {
