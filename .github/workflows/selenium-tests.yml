@@ -32,6 +32,8 @@ jobs:
 
       - name: Run Selenium tests
         run: mvn -B -ntp clean test
+        env:
+          DISPLAY: :99
 
       - name: Save test reports and screenshots
         if: always()

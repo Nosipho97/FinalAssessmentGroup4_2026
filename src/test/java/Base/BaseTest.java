@@ -29,7 +29,11 @@ public class BaseTest {
         WebDriverManager.chromedriver().setup();
 
         ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
+
+        options.addArguments(
+                "--start-maximized",
+                "--window-size=1920,1080"
+        );
 
         if (System.getenv("CI") != null) {
             options.addArguments(
