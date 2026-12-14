@@ -26,7 +26,7 @@ public class LoginPage {
     private By passwordField = By.id("login-password");
     private By loginButton = By.id("login-submit");
 
-    // Logged-in menu button
+
     private By menuButton = By.cssSelector(
             "button.user-pill"
     );
@@ -58,12 +58,12 @@ public class LoginPage {
             "//button[contains(normalize-space(.),'Approvals')]"
     );
 
-    // Login using supplied credentials
+
     public boolean login(String email, String password) {
 
         try {
 
-            // Open Login form if it is not already visible
+
             if (driver.findElements(emailField).isEmpty()
                     || !driver.findElement(emailField).isDisplayed()) {
 
@@ -74,7 +74,7 @@ public class LoginPage {
                 System.out.println("Login form opened.");
             }
 
-            // Enter email
+
             WebElement emailInput = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(emailField)
             );
@@ -82,7 +82,7 @@ public class LoginPage {
             emailInput.clear();
             emailInput.sendKeys(email);
 
-            // Enter password
+
             WebElement passwordInput = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(passwordField)
             );
@@ -90,23 +90,23 @@ public class LoginPage {
             passwordInput.clear();
             passwordInput.sendKeys(password);
 
-            // Click Login
+
             wait.until(
                     ExpectedConditions.elementToBeClickable(loginButton)
             ).click();
 
-            // Wait for login processing to finish
+
             wait.until(driver ->
                     driver.findElements(emailField).isEmpty()
                             || !driver.findElement(emailField).isDisplayed()
             );
 
-// Wait for the logged-in menu to appear
+
             wait.until(
                     ExpectedConditions.visibilityOfElementLocated(menuButton)
             );
 
-            // Check for login error alert
+
             try {
 
                 WebDriverWait alertWait = new WebDriverWait(
@@ -132,7 +132,7 @@ public class LoginPage {
                 );
             }
 
-            // Verify successful login
+
             WebElement menu = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(
                             menuButton
@@ -161,7 +161,7 @@ public class LoginPage {
         }
     }
 
-    // Logout from the application
+
     public void logout() {
 
         // Step 1: Return from Admin Panel to Website
@@ -187,7 +187,7 @@ public class LoginPage {
 
         System.out.println("Logout button clicked!");
 
-        // Step 4: Accept logout confirmation alert
+
         Alert alert = wait.until(
                 ExpectedConditions.alertIsPresent()
         );
@@ -200,7 +200,7 @@ public class LoginPage {
 
         System.out.println("Logout confirmation accepted!");
 
-        // Step 5: Verify logout
+
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(loginToggle)
         );
@@ -208,33 +208,33 @@ public class LoginPage {
         System.out.println("Logout successful!");
     }
 
-    // Verify the logged-in user's profile details
+
     public void verifyLoggedInUser(
             String email,
             String firstName,
             String lastName
     ) {
 
-        // Wait for logged-in Menu button
+
         wait.until(
                 ExpectedConditions.elementToBeClickable(menuButton)
         ).click();
 
         System.out.println("User menu clicked.");
 
-// Wait for My Profile option
+
         WebElement profileButton = wait.until(
                 ExpectedConditions.elementToBeClickable(myProfileButton)
         );
 
-// Click My Profile
+
         profileButton.click();
 
         System.out.println("My Profile opened.");
 
         System.out.println("My Profile opened.");
 
-        // Verify user details
+
         wait.until(driver -> {
 
             String pageText = driver.findElement(
@@ -270,20 +270,16 @@ public class LoginPage {
                     )
             );
         }
-
-        // Open Menu
         wait.until(
                 ExpectedConditions.elementToBeClickable(menuButton)
         ).click();
 
-        // Open Admin Panel
+
         wait.until(
                 ExpectedConditions.elementToBeClickable(
                         adminPanelButton
                 )
         ).click();
-
-        // Verify Approvals section
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         approvalsButton

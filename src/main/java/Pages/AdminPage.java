@@ -86,28 +86,25 @@ public class AdminPage {
 
         System.out.println("Menu button found!");
 
-        // Scroll to Menu button
+
         ((JavascriptExecutor) driver)
                 .executeScript(
                         "arguments[0].scrollIntoView({block:'center'});",
                         menu
                 );
 
-        // Click Menu
+
         wait.until(
                 ExpectedConditions.elementToBeClickable(menuButton)
         ).click();
 
         System.out.println("Menu dropdown opened!");
 
-        // Wait for Admin Panel option
         WebElement adminPanel = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         adminPanelButton
                 )
         );
-
-        // Click Admin Panel
         wait.until(
                 ExpectedConditions.elementToBeClickable(adminPanel)
         ).click();
@@ -123,8 +120,6 @@ public class AdminPage {
 
         System.out.println("Admin Panel opened successfully!");
     }
-
-    // Open Users section
     public void openManageUsers() {
 
         WebElement users = wait.until(
@@ -142,7 +137,6 @@ public class AdminPage {
         );
     }
 
-    // Open Approvals section
     public void openApprovals() {
 
         wait.until(
@@ -160,7 +154,6 @@ public class AdminPage {
         System.out.println("Approvals section opened successfully!");
     }
 
-    // Get text from rows using a supplied locator
     private String getCurrentPageText(By rowsLocator) {
 
         List<WebElement> rows =
@@ -175,7 +168,6 @@ public class AdminPage {
         return pageText.toString();
     }
 
-    // Approve registered user - search all pages
     public void approveUser(String firstName) {
 
         openAdminPanel();
@@ -307,10 +299,7 @@ public class AdminPage {
                     next
             );
 
-// Wait until the button is visible
             wait.until(ExpectedConditions.visibilityOf(next));
-
-// Click Next without the floating button intercepting the click
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].click();",
                     next
@@ -343,7 +332,6 @@ public class AdminPage {
         );
     }
 
-    // Promote user to Admin
     public void promoteUserToAdmin(String email) {
 
         openManageUsers();
@@ -407,14 +395,12 @@ public class AdminPage {
                             );
                         }
 
-                        // Select Admin
                         roleSelect.selectByValue("admin");
 
                         System.out.println(
                                 "Admin role selected for: " + email
                         );
 
-                        // First confirmation alert
                         Alert confirmationAlert = wait.until(
                                 ExpectedConditions.alertIsPresent()
                         );
@@ -458,7 +444,6 @@ public class AdminPage {
                                 )
                         );
 
-                        // Verify updated role
                         wait.until(driver -> {
 
                             List<WebElement> updatedRows =
@@ -510,7 +495,6 @@ public class AdminPage {
                 }
             }
 
-            // Check next Users page
             List<WebElement> nextButtons =
                     driver.findElements(nextButton);
 
@@ -540,16 +524,14 @@ public class AdminPage {
             String previousPageText =
                     getCurrentPageText(userRows);
 
-            // Scroll the Next button into view
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].scrollIntoView({block: 'center'});",
                     next
             );
 
-// Wait until the button is visible
+
             wait.until(ExpectedConditions.visibilityOf(next));
 
-// Click Next without the floating button intercepting the click
             ((JavascriptExecutor) driver).executeScript(
                     "arguments[0].click();",
                     next
