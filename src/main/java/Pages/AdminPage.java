@@ -5,7 +5,6 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
@@ -34,9 +33,8 @@ public class AdminPage {
     );
 
     // Users button inside Admin Panel sidebar
-    private By usersButton = By.xpath(
-            "//div[contains(@class,'admin-sidebar')]"
-                    + "//nav//button[contains(normalize-space(.),'Users')]"
+    private By usersButton = By.cssSelector(
+            "#app-root > div > div.admin-sidebar > nav > button:nth-child(2)"
     );
 
     // Approvals button
